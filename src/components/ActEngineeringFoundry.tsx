@@ -7,8 +7,14 @@ import { CheckCircle2, Code2, Eye, Workflow, ShieldAlert } from 'lucide-react';
 gsap.registerPlugin(ScrollTrigger);
 
 const FOUNDRY_SERVICES = SERVICES.filter((s) => s.act === 'foundry');
-
 const FOUNDRY_ICONS = [Code2, Eye, Workflow, ShieldAlert];
+
+const WAVE_PATHS = [
+  'M0,28 Q40,8 80,28 T160,28 T240,28 T320,28',
+  'M0,24 C30,4 50,44 80,24 C110,4 130,44 160,24 C190,4 210,44 240,24 C270,4 290,44 320,24',
+  'M0,28 L35,28 L50,10 L70,44 L90,14 L110,38 L130,28 L320,28',
+  'M0,28 Q20,12 40,28 T80,28 T120,28 T160,28 T200,28 T240,28 T280,28 T320,28',
+];
 
 export function ActEngineeringFoundry() {
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -67,23 +73,30 @@ export function ActEngineeringFoundry() {
       {/* Horizontal Cinema Track */}
       <div
         ref={trackRef}
-        className="flex flex-col lg:flex-row gap-6 px-4 sm:px-8 lg:px-[max(2rem,calc((100vw-80rem)/2))] lg:w-max"
+        className="flex flex-col lg:flex-row gap-8 px-4 sm:px-8 lg:px-[max(2rem,calc((100vw-80rem)/2))] lg:w-max"
       >
         {FOUNDRY_SERVICES.map((svc, idx) => {
           const Icon = FOUNDRY_ICONS[idx % FOUNDRY_ICONS.length];
+          const wavePath = WAVE_PATHS[idx % WAVE_PATHS.length];
+
           return (
             <article
               key={svc.id}
-              className="group relative w-full lg:w-[680px] xl:w-[760px] shrink-0 rounded-3xl bg-gradient-to-br from-[#001040]/90 via-[#000926]/95 to-[#3000A0]/40 border border-white/12 hover:border-[#8020F0]/70 p-6 sm:p-10 backdrop-blur-xl transition-all duration-500 shadow-2xl overflow-hidden"
+              className="group relative w-full lg:w-[700px] xl:w-[780px] shrink-0 rounded-[2rem] bg-gradient-to-br from-[#001040]/80 via-[#000926]/90 to-[#3000A0]/45 border border-[#6000F0]/35 hover:border-[#8020F0] p-7 sm:p-10 backdrop-blur-xl transition-all duration-500 shadow-[0_0_80px_-20px_rgba(96,0,240,0.45)] overflow-hidden"
             >
+              {/* Oversized Sculptural Watermark Numeral */}
+              <div className="pointer-events-none select-none absolute -bottom-8 right-4 font-display text-[170px] sm:text-[220px] font-bold leading-none text-white/[0.04] group-hover:text-[#8020F0]/[0.12] transition-colors duration-500">
+                {svc.number}
+              </div>
+
               {/* Ambient Violet Corner Glow */}
-              <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#6000F0]/25 blur-3xl group-hover:bg-[#8020F0]/40 transition-colors duration-500 pointer-events-none" />
+              <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#6000F0]/25 blur-3xl group-hover:bg-[#8020F0]/45 transition-colors duration-500 pointer-events-none" />
 
               <div className="relative z-10 flex flex-col h-full justify-between gap-6">
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-[#6000F0]/25 border border-[#8020F0]/50 flex items-center justify-center text-white glow-violet-sm">
-                      <Icon className="w-6 h-6 text-[#8020F0]" />
+                    <div className="w-12 h-12 rounded-2xl bg-[#6000F0] flex items-center justify-center text-white glow-violet-sm">
+                      <Icon className="w-6 h-6 text-white" />
                     </div>
                     <div>
                       <span className="font-mono-tech text-xs uppercase tracking-widest text-[#8020F0]">
@@ -110,6 +123,26 @@ export function ActEngineeringFoundry() {
                       <span>{b}</span>
                     </div>
                   ))}
+                </div>
+
+                {/* Live Telemetry Waveform */}
+                <div className="pt-2 flex items-center gap-4">
+                  <span className="font-mono-tech text-[10px] uppercase tracking-widest text-white/45 shrink-0">
+                    SIGNAL · {svc.metricLabel}
+                  </span>
+                  <svg
+                    viewBox="0 0 320 52"
+                    className="w-full h-8 overflow-visible"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d={wavePath}
+                      fill="none"
+                      stroke="rgba(128, 32, 240, 0.7)"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
                 </div>
               </div>
             </article>

@@ -18,25 +18,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 const SCALE_SERVICES = SERVICES.filter((s) => s.act === 'scale');
 
-const SCENE_PAIRS = [
-  {
-    label: '09–10 · Cloud & Apps',
-    items: [SCALE_SERVICES[0], SCALE_SERVICES[1]],
-  },
-  {
-    label: '11–12 · Growth & CX',
-    items: [SCALE_SERVICES[2], SCALE_SERVICES[3]],
-  },
-  {
-    label: '13–14 · Talent & Infra',
-    items: [SCALE_SERVICES[4], SCALE_SERVICES[5]],
-  },
-  {
-    label: '15–16 · Cyber & Trade',
-    items: [SCALE_SERVICES[6], SCALE_SERVICES[7]],
-  },
-];
-
 const ICON_MAP: Record<string, typeof Cloud> = {
   '09': Cloud,
   '10': Globe,
@@ -50,190 +31,153 @@ const ICON_MAP: Record<string, typeof Cloud> = {
 
 export function ActEnterpriseScale() {
   const sectionRef = useRef<HTMLElement | null>(null);
-  const pairRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const haloRef = useRef<HTMLDivElement | null>(null);
-  const [activePair, setActivePair] = useState(0);
+  const wheelRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top top',
-          end: '+=320%',
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-          onUpdate: (self) => {
-            const idx = Math.min(
-              SCENE_PAIRS.length - 1,
-              Math.floor(self.progress * SCENE_PAIRS.length)
-            );
-            setActivePair(idx);
-          },
+      ScrollTrigger.create({
+        trigger: sectionRef.current,
+        start: 'top top',
+        end: '+=360%',
+        pin: true,
+        scrub: 1,
+        anticipatePin: 1,
+        onUpdate: (self) => {
+          const idx = Math.min(
+            SCALE_SERVICES.length - 1,
+            Math.floor(self.progress * SCALE_SERVICES.length)
+          );
+          setActiveIndex(idx);
+          if (wheelRef.current) {
+            // Rotate the 8-node wheel so the active node locks at 0deg (3 o'clock)
+            const targetRot = -self.progress * 315;
+            wheelRef.current.style.transform = `rotate(${targetRot}deg)`;
+          }
         },
-      });
-
-      if (haloRef.current) {
-        tl.to(
-          haloRef.current,
-          {
-            rotation: 120,
-            scale: 1.25,
-            duration: 1,
-            ease: 'none',
-          },
-          0
-        );
-      }
-
-      // Zoom-in -> focus -> zoom-past camera transitions for each pair
-      SCENE_PAIRS.forEach((_, idx) => {
-        const el = pairRefs.current[idx];
-        if (!el) return;
-        const seg = 1 / SCENE_PAIRS.length;
-        const start = idx * seg;
-
-        if (idx === 0) {
-          tl.fromTo(
-            el,
-            { scale: 0.85, opacity: 0.2, filter: 'blur(6px)' },
-            { scale: 1, opacity: 1, filter: 'blur(0px)', duration: seg * 0.3, ease: 'power2.out' },
-            0
-          );
-        } else {
-          tl.fromTo(
-            el,
-            { scale: 0.78, opacity: 0, filter: 'blur(12px)', y: 30 },
-            { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: seg * 0.32, ease: 'power3.out' },
-            start
-          );
-        }
-
-        if (idx < SCENE_PAIRS.length - 1) {
-          tl.to(
-            el,
-            {
-              scale: 1.22,
-              opacity: 0,
-              filter: 'blur(12px)',
-              y: -24,
-              duration: seg * 0.3,
-              ease: 'power2.in',
-            },
-            start + seg * 0.7
-          );
-        }
       });
     }, sectionRef);
 
     return () => ctx.revert();
   }, []);
 
+  const active = SCALE_SERVICES[activeIndex];
+  const ActiveIcon = ICON_MAP[active.number] ?? Cloud;
+  const radius = 158; // px on desktop wheel
+
   return (
     <section
       id="enterprise-scale"
       ref={sectionRef}
-      className="relative z-10 h-screen w-full overflow-hidden flex flex-col justify-center px-4 sm:px-8 pt-16 pb-10"
+      className="relative z-10 h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 pt-16 pb-10"
     >
-      {/* Rotating Ambient Halo Ring */}
-      <div
-        ref={haloRef}
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[540px] h-[540px] sm:w-[760px] sm:h-[760px] rounded-full border border-[#6000F0]/25 shadow-[0_0_140px_rgba(96,0,240,0.2)]"
-      />
+      <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {/* Left: Rotating 8-Node Orbital Dial */}
+        <div className="lg:col-span-5 flex flex-col items-center justify-center">
+          <div className="relative w-[320px] h-[320px] sm:w-[390px] sm:h-[390px] flex items-center justify-center">
+            {/* Outer Orbital Rings */}
+            <div className="absolute inset-3 rounded-full border border-[#6000F0]/35 shadow-[0_0_90px_rgba(96,0,240,0.28)]" />
+            <div className="absolute inset-12 rounded-full border border-dashed border-white/15" />
 
-      <div className="relative z-10 max-w-7xl w-full mx-auto flex flex-col h-full max-h-[820px] justify-between py-4">
-        {/* Top Header & Scene Pills */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div>
-            <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
-              ACT 03 · FULL-SPECTRUM ENTERPRISE SCALE
-            </span>
-            <h2 className="font-display text-2xl sm:text-4xl font-bold text-white mt-1.5">
-              Cloud, Growth, Talent &amp; Resilient Operations.
-            </h2>
-          </div>
+            {/* Focal Beam pointing to 3 o'clock */}
+            <div className="hidden lg:block absolute left-1/2 top-1/2 -translate-y-1/2 w-[56%] h-0.5 bg-gradient-to-r from-[#6000F0] via-[#8020F0] to-transparent pointer-events-none z-10" />
 
-          <div className="flex flex-wrap gap-2">
-            {SCENE_PAIRS.map((pair, idx) => (
-              <div
-                key={pair.label}
-                className={`font-mono-tech text-[11px] px-3 py-1.5 rounded-full border transition-all duration-300 ${
-                  idx === activePair
-                    ? 'bg-[#6000F0] text-white border-[#8020F0] glow-violet-sm'
-                    : 'bg-[#001040]/70 text-white/50 border-white/10'
-                }`}
-              >
-                {pair.label}
-              </div>
-            ))}
+            {/* Center Core */}
+            <div className="relative z-20 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#6000F0] via-[#3000A0] to-[#001040] border border-[#8020F0]/70 flex flex-col items-center justify-center text-center glow-violet">
+              <ActiveIcon className="w-6 h-6 text-white mb-1" />
+              <span className="font-mono-tech text-xs font-bold text-white/90">
+                {active.number} / 16
+              </span>
+              <span className="text-[10px] text-white/70 px-2 truncate max-w-[100px]">
+                {active.category}
+              </span>
+            </div>
+
+            {/* Rotating Wheel of 8 Nodes */}
+            <div
+              ref={wheelRef}
+              className="absolute inset-0 transition-transform duration-150 ease-out"
+            >
+              {SCALE_SERVICES.map((svc, idx) => {
+                const angleDeg = idx * 45;
+                const angleRad = (angleDeg * Math.PI) / 180;
+                const x = Math.cos(angleRad) * radius;
+                const y = Math.sin(angleRad) * radius;
+                const isActive = idx === activeIndex;
+
+                return (
+                  <button
+                    key={svc.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    style={{
+                      left: `calc(50% + ${x}px)`,
+                      top: `calc(50% + ${y}px)`,
+                      transform: `translate(-50%, -50%) rotate(${-angleDeg}deg)`,
+                    }}
+                    className={`absolute w-11 h-11 sm:w-12 sm:h-12 rounded-full flex items-center justify-center font-mono-tech text-xs font-bold transition-all duration-300 cursor-pointer border ${
+                      isActive
+                        ? 'bg-[#6000F0] text-white border-white scale-125 glow-violet z-30'
+                        : 'bg-[#001040]/90 text-white/65 border-[#6000F0]/40 hover:border-white hover:text-white z-20'
+                    }`}
+                    title={svc.title}
+                  >
+                    <span
+                      style={{
+                        transform: `rotate(${angleDeg + activeIndex * 45}deg)`,
+                        display: 'inline-block',
+                      }}
+                    >
+                      {svc.number}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Pinned 3D Depth-Zoom Stage */}
-        <div className="relative flex-1 flex items-center justify-center my-4">
-          {SCENE_PAIRS.map((pair, idx) => (
-            <div
-              key={pair.label}
-              ref={(el) => {
-                pairRefs.current[idx] = el;
-              }}
-              className={`absolute inset-0 flex items-center justify-center ${
-                idx === activePair ? 'pointer-events-auto' : 'pointer-events-none opacity-0'
-              }`}
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 w-full">
-                {pair.items.map((svc) => {
-                  const Icon = ICON_MAP[svc.number] ?? Cloud;
-                  return (
-                    <article
-                      key={svc.id}
-                      className="relative rounded-3xl bg-gradient-to-br from-[#001040]/90 via-[#000926]/95 to-[#3000A0]/40 border border-[#6000F0]/40 p-6 sm:p-8 backdrop-blur-xl shadow-[0_0_60px_-15px_rgba(96,0,240,0.45)] overflow-hidden"
-                    >
-                      <div className="absolute -top-20 -right-20 w-52 h-52 rounded-full bg-[#6000F0]/20 blur-3xl pointer-events-none" />
+        {/* Right: Sculptural Editorial Spotlight (No generic box) */}
+        <div className="lg:col-span-7 space-y-5 relative">
+          <div className="flex items-center gap-3">
+            <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
+              ACT 03 · FULL-SPECTRUM SCALE
+            </span>
+            <span className="h-px flex-1 bg-gradient-to-r from-[#6000F0]/60 to-transparent" />
+          </div>
 
-                      <div className="relative z-10 space-y-4">
-                        <div className="flex items-start gap-4">
-                          <div className="w-11 h-11 rounded-2xl bg-[#6000F0] text-white flex items-center justify-center shrink-0 glow-violet-sm">
-                            <Icon className="w-5 h-5" />
-                          </div>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-mono-tech text-xs font-bold text-[#8020F0]">
-                                {svc.number}
-                              </span>
-                              <span className="font-mono-tech text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-white/80">
-                                {svc.metricValue}
-                              </span>
-                            </div>
-                            <h3 className="font-display text-lg sm:text-xl font-bold text-white mt-0.5 leading-snug">
-                              {svc.title}
-                            </h3>
-                          </div>
-                        </div>
-
-                        <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
-                          {svc.summary}
-                        </p>
-
-                        <ul className="space-y-2 pt-2 border-t border-white/10">
-                          {svc.bullets.map((bullet) => (
-                            <li
-                              key={bullet}
-                              className="flex items-start gap-2.5 text-xs sm:text-sm text-white/90"
-                            >
-                              <CheckCircle2 className="w-4 h-4 text-[#8020F0] shrink-0 mt-0.5" />
-                              <span>{bullet}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
+          {/* Giant Watermark Numeral + Title */}
+          <div className="relative">
+            <div className="font-display text-7xl sm:text-9xl font-bold text-white/[0.06] leading-none select-none pointer-events-none">
+              {active.number}
             </div>
-          ))}
+            <div className="-mt-10 sm:-mt-14 relative z-10 space-y-3">
+              <span className="inline-block font-mono-tech text-[11px] uppercase tracking-widest px-3 py-1 rounded-full bg-[#6000F0]/25 border border-[#8020F0]/50 text-white">
+                {active.metricLabel} · {active.metricValue}
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+                {active.title}
+              </h2>
+            </div>
+          </div>
+
+          <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-2xl">
+            {active.summary}
+          </p>
+
+          {/* Kinetic Capability Strips */}
+          <div className="space-y-2.5 pt-2">
+            {active.bullets.map((bullet, i) => (
+              <div
+                key={bullet}
+                className="group flex items-center gap-3 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#001040]/80 to-transparent border-l-2 border-[#6000F0] hover:border-white transition-all duration-300"
+                style={{ transitionDelay: `${i * 40}ms` }}
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#8020F0] shrink-0" />
+                <span className="text-xs sm:text-sm text-white/90">{bullet}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

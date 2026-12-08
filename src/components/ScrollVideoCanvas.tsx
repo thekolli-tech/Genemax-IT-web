@@ -29,6 +29,8 @@ export function ScrollVideoCanvas({
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let mouseNormX = 0;
+    let mouseNormY = 0;
 
     const resize = () => {
       width = window.innerWidth;
@@ -41,10 +43,15 @@ export function ScrollVideoCanvas({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    const onMouseMove = (e: MouseEvent) => {
+      mouseNormX = (e.clientX / Math.max(1, width) - 0.5) * 2;
+      mouseNormY = (e.clientY / Math.max(1, height) - 0.5) * 2;
+    };
+
     resize();
     window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
 
-    // Create 150 3D particles for camera fly-through
     const COUNT = 150;
     const particles: Particle3D[] = Array.from({ length: COUNT }, (_, i) => ({
       x: (Math.random() - 0.5) * 2200,
@@ -58,51 +65,73 @@ export function ScrollVideoCanvas({
     let rafId = 0;
     let lastProgress = progressRef.current;
     let smoothProgress = progressRef.current;
+    let smoothMouseX = 0;
+    let smoothMouseY = 0;
     let time = 0;
 
     const render = () => {
       time += 0.012;
       const targetProgress = progressRef.current;
       smoothProgress += (targetProgress - smoothProgress) * 0.12;
+      smoothMouseX += (mouseNormX - smoothMouseX) * 0.06;
+      smoothMouseY += (mouseNormY - smoothMouseY) * 0.06;
+
       const progressDelta = smoothProgress - lastProgress;
       lastProgress = smoothProgress;
-
       const vel = Math.min(Math.abs(velocityRef.current), 40);
 
-      // Base abyssal navy fill (#000926)
+      // Base abyssal navy (#000926)
       ctx.fillStyle = '#000926';
       ctx.fillRect(0, 0, width, height);
 
-      // Volumetric Logo-Palette Light Fields (scrubbed by scroll)
-      const angle = smoothProgress * Math.PI * 2.4 + time * 0.25;
-      const cx1 = width * (0.5 + Math.cos(angle) * 0.28);
-      const cy1 = height * (0.42 + Math.sin(angle * 0.8) * 0.24);
-      const r1 = Math.max(width, height) * (0.55 + Math.sin(smoothProgress * Math.PI) * 0.15);
+      // Volumetric Logo-Palette Light Fields (cursor + scroll reactive)
+      const angle = smoothProgress * Math.PI * 2.6 + time * 0.25;
+      const cx1 = width * (0.5 + Math.cos(angle) * 0.26 + smoothMouseX * 0.08);
+      const cy1 = height * (0.44 + Math.sin(angle * 0.8) * 0.22 + smoothMouseY * 0.08);
+      const r1 = Math.max(width, height) * (0.58 + Math.sin(smoothProgress * Math.PI) * 0.16);
 
       const grad1 = ctx.createRadialGradient(cx1, cy1, 0, cx1, cy1, r1);
-      grad1.addColorStop(0, 'rgba(96, 0, 240, 0.26)'); // #6000F0
-      grad1.addColorStop(0.45, 'rgba(48, 0, 160, 0.14)'); // #3000A0
+      grad1.addColorStop(0, 'rgba(96, 0, 240, 0.28)');
+      grad1.addColorStop(0.45, 'rgba(48, 0, 160, 0.15)');
       grad1.addColorStop(1, 'rgba(0, 9, 38, 0)');
       ctx.fillStyle = grad1;
       ctx.fillRect(0, 0, width, height);
 
-      const cx2 = width * (0.5 - Math.cos(angle * 0.7) * 0.32);
-      const cy2 = height * (0.62 - Math.sin(angle * 0.9) * 0.22);
-      const r2 = Math.max(width, height) * 0.48;
-      const grad2 = ctx.createRadialGradient(cx2, cy2, 0, cx2, cy2, r2);
-      grad2.addColorStop(0, 'rgba(128, 32, 240, 0.18)'); // #8020F0
-      grad2.addColorStop(0.5, 'rgba(0, 16, 64, 0.28)'); // #001040
-      grad2.addColorStop(1, 'rgba(0, 9, 38, 0)');
-      ctx.fillStyle = grad2;
-      ctx.fillRect(0, 0, width, height);
+      // Morphing 3D Torus-Helix Lattice (morphs shape continuously as you scroll)
+      const helixPoints = 64;
+      const centerX = width * 0.5 + smoothMouseX * 30;
+      const centerY = height * 0.5 + smoothMouseY * 24;
+      const majorR = Math.min(width, height) * (0.32 + Math.sin(smoothProgress * Math.PI * 2) * 0.07);
+      const minorR = Math.min(width, height) * (0.11 + smoothProgress * 0.08);
 
-      // Morphing Neural Ribbons (inspired by the Genemax "M" ribbon)
-      const ribbonCount = 3;
-      for (let r = 0; r < ribbonCount; r++) {
+      ctx.beginPath();
+      for (let i = 0; i <= helixPoints; i++) {
+        const t = (i / helixPoints) * Math.PI * 2;
+        const twist = 3 + Math.floor(smoothProgress * 4);
+        const rot = smoothProgress * Math.PI * 3 + time * 0.35;
+        const x3d = (majorR + minorR * Math.cos(t * twist + rot)) * Math.cos(t + rot * 0.3);
+        const y3d = (majorR + minorR * Math.cos(t * twist + rot)) * Math.sin(t + rot * 0.3);
+        const z3d = minorR * Math.sin(t * twist + rot);
+
+        const persp = 650 / (650 + z3d);
+        const px = centerX + x3d * persp;
+        const py = centerY + y3d * persp * 0.72;
+
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = 'rgba(128, 32, 240, 0.22)';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Morphing Neural Ribbons
+      for (let r = 0; r < 3; r++) {
         ctx.beginPath();
         const baseY =
           height * (0.52 + (r - 1) * 0.11) +
-          Math.sin(smoothProgress * Math.PI * 3 + r) * 40;
+          Math.sin(smoothProgress * Math.PI * 3 + r) * 40 +
+          smoothMouseY * (18 * (r + 1));
         const amp = 36 + r * 18 + Math.sin(smoothProgress * Math.PI * 4) * 22 + vel * 0.6;
         const freq = 0.0028 + r * 0.0009;
         const phaseShift = smoothProgress * 14 + time * (0.7 + r * 0.2) + r * 1.4;
@@ -118,11 +147,11 @@ export function ScrollVideoCanvas({
 
         ctx.strokeStyle =
           r === 0
-            ? 'rgba(128, 32, 240, 0.24)'
+            ? 'rgba(128, 32, 240, 0.22)'
             : r === 1
-              ? 'rgba(96, 0, 240, 0.18)'
-              : 'rgba(255, 255, 255, 0.07)';
-        ctx.lineWidth = r === 1 ? 2.2 : 1.2;
+              ? 'rgba(96, 0, 240, 0.16)'
+              : 'rgba(255, 255, 255, 0.06)';
+        ctx.lineWidth = r === 1 ? 2 : 1.1;
         ctx.stroke();
       }
 
@@ -144,8 +173,8 @@ export function ScrollVideoCanvas({
         }
 
         const scale = fov / p.z;
-        const sx = width / 2 + p.x * scale;
-        const sy = height / 2 + p.y * scale;
+        const sx = width / 2 + (p.x + smoothMouseX * 80) * scale;
+        const sy = height / 2 + (p.y + smoothMouseY * 60) * scale;
 
         if (sx < -60 || sx > width + 60 || sy < -60 || sy > height + 60) continue;
 
@@ -161,7 +190,6 @@ export function ScrollVideoCanvas({
           : `rgba(255, 255, 255, ${alpha * 0.75})`;
         ctx.fill();
 
-        // Subtle motion streak when scrolling fast
         if (vel > 1.5) {
           ctx.beginPath();
           ctx.moveTo(sx, sy);
@@ -209,6 +237,7 @@ export function ScrollVideoCanvas({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resize);
+      window.removeEventListener('mousemove', onMouseMove);
     };
   }, [progressRef, velocityRef]);
 

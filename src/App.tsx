@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 import { ScrollVideoCanvas } from './components/ScrollVideoCanvas';
+import { CustomCursor } from './components/CustomCursor';
 import { CinematicHeader } from './components/CinematicHeader';
 import { ActPrologue } from './components/ActPrologue';
 import { ActIntelligenceCore } from './components/ActIntelligenceCore';
@@ -63,6 +64,8 @@ export function App() {
 
   return (
     <div className="relative min-h-screen bg-[#000926] text-white selection:bg-[#6000F0] selection:text-white">
+      <CustomCursor />
+
       {/* 60fps Scroll-Scrubbed Generative Video Canvas */}
       <ScrollVideoCanvas progressRef={progressRef} velocityRef={velocityRef} />
 
