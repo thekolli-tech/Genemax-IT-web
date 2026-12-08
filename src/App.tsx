@@ -3,10 +3,8 @@ import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import { STORY_CHAPTERS } from './data/genemaxData';
 import { ScrollVideoCanvas } from './components/ScrollVideoCanvas';
 import { CinematicHeader } from './components/CinematicHeader';
-import { TimelineHUD } from './components/TimelineHUD';
 import { ActPrologue } from './components/ActPrologue';
 import { ActIntelligenceCore } from './components/ActIntelligenceCore';
 import { ActEngineeringFoundry } from './components/ActEngineeringFoundry';
@@ -21,7 +19,6 @@ export function App() {
   const progressRef = useRef(0);
   const velocityRef = useRef(0);
 
-  const [activeChapterIndex, setActiveChapterIndex] = useState(0);
   const [contactOpen, setContactOpen] = useState(false);
 
   // Initialize Lenis smooth scrolling + GSAP ScrollTrigger sync
@@ -39,17 +36,6 @@ export function App() {
       const prog = Math.max(0, Math.min(1, e.progress || 0));
       progressRef.current = prog;
       velocityRef.current = e.velocity || 0;
-
-      // Determine active chapter from DOM positions
-      const viewportMid = window.scrollY + window.innerHeight * 0.42;
-      let currentIdx = 0;
-      STORY_CHAPTERS.forEach((ch, idx) => {
-        const el = document.getElementById(ch.id);
-        if (el && el.offsetTop <= viewportMid) {
-          currentIdx = idx;
-        }
-      });
-      setActiveChapterIndex(currentIdx);
     });
 
     const tickerFn = (time: number) => {
@@ -86,16 +72,10 @@ export function App() {
         className="fixed inset-0 z-[1] pointer-events-none film-grain opacity-50"
       />
 
-      {/* Floating Header & Chapter Rail */}
+      {/* Floating Header */}
       <CinematicHeader
-        activeChapterIndex={activeChapterIndex}
         onJumpTo={handleJumpTo}
         onOpenContact={() => setContactOpen(true)}
-      />
-
-      <TimelineHUD
-        activeChapterIndex={activeChapterIndex}
-        onJumpTo={handleJumpTo}
       />
 
       {/* Story Acts */}
