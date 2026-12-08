@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DELIVERY_STEPS, INDUSTRIES } from '../data/genemaxData';
@@ -14,72 +14,130 @@ interface ActDeliveryAndFinaleProps {
 
 export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProps) {
   const deliveryRef = useRef<HTMLElement | null>(null);
+  const deliveryStageRef = useRef<HTMLDivElement | null>(null);
+  const industriesStageRef = useRef<HTMLDivElement | null>(null);
   const beamRef = useRef<HTMLDivElement | null>(null);
-  const [stepsRevealed, setStepsRevealed] = useState(false);
+  const stepCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const finaleRef = useRef<HTMLElement | null>(null);
+  const finaleCoreRef = useRef<HTMLDivElement | null>(null);
+  const finaleRingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const el = deliveryRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setStepsRevealed(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.08 }
-    );
-    observer.observe(el);
-
     const ctx = gsap.context(() => {
+      // ACT 04: Pinned scroll-scrubbed Delivery Beam + Industries Zoom Transition
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: deliveryRef.current,
+          start: 'top top',
+          end: '+=220%',
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+        },
+      });
+
       if (beamRef.current) {
-        gsap.fromTo(
+        tl.fromTo(
           beamRef.current,
           { scaleX: 0 },
-          {
-            scaleX: 1,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: deliveryRef.current,
-              start: 'top 65%',
-              end: 'center center',
-              scrub: 1,
-            },
-          }
+          { scaleX: 1, duration: 0.5, ease: 'none' },
+          0
         );
       }
-    }, deliveryRef);
 
-    return () => {
-      observer.disconnect();
-      ctx.revert();
-    };
+      DELIVERY_STEPS.forEach((_, idx) => {
+        const card = stepCardRefs.current[idx];
+        if (!card) return;
+        tl.fromTo(
+          card,
+          { scale: 0.86, opacity: 0.15, filter: 'blur(6px)', y: 24 },
+          {
+            scale: 1,
+            opacity: 1,
+            filter: 'blur(0px)',
+            y: 0,
+            duration: 0.16,
+            ease: 'power3.out',
+          },
+          idx * 0.11
+        );
+      });
+
+      // Zoom out Delivery Stage & Zoom in Industries Stage
+      tl.to(
+        deliveryStageRef.current,
+        {
+          scale: 1.2,
+          opacity: 0,
+          filter: 'blur(12px)',
+          duration: 0.25,
+          ease: 'power2.in',
+        },
+        0.55
+      ).fromTo(
+        industriesStageRef.current,
+        { scale: 0.78, opacity: 0, filter: 'blur(12px)', y: 30 },
+        { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.3, ease: 'power3.out' },
+        0.65
+      );
+
+      // ACT 05: Finale Portal Zoom-In
+      if (finaleCoreRef.current && finaleRingRef.current) {
+        const fTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: finaleRef.current,
+            start: 'top 80%',
+            end: 'center center',
+            scrub: 1,
+          },
+        });
+
+        fTl.fromTo(
+          finaleCoreRef.current,
+          { scale: 0.84, opacity: 0.15, filter: 'blur(8px)', y: 36 },
+          { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' },
+          0
+        ).fromTo(
+          finaleRingRef.current,
+          { scale: 0.65, rotation: -35, opacity: 0.1 },
+          { scale: 1.05, rotation: 25, opacity: 0.75, ease: 'none' },
+          0
+        );
+      }
+    });
+
+    return () => ctx.revert();
   }, []);
 
   return (
     <>
-      {/* ACT 04: HOW WE DELIVER & INDUSTRIES */}
+      {/* ACT 04: PINNED HOW WE DELIVER -> INDUSTRIES CINEMA STAGE */}
       <section
         id="delivery"
         ref={deliveryRef}
-        className="relative z-20 bg-[#000926]/95 text-white py-24 sm:py-32 px-4 sm:px-8 border-t border-white/10"
+        className="relative z-10 h-screen w-full overflow-hidden flex items-center justify-center px-4 sm:px-8 pt-16 pb-10"
       >
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        {/* Stage A: How We Deliver */}
+        <div
+          ref={deliveryStageRef}
+          className="max-w-7xl w-full mx-auto relative z-10"
+        >
+          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14 space-y-2.5">
             <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
               ACT 04 · HOW WE DELIVER
             </span>
             <h2 className="font-display text-3xl sm:text-5xl font-bold text-white">
               Precision Execution, Four Stages.
             </h2>
-            <p className="text-sm sm:text-base text-white/65">
+            <p className="text-xs sm:text-base text-white/65">
               Project scope, integrations, compliance requirements, and delivery
               timelines tailored to every engagement.
             </p>
           </div>
 
-          {/* Connecting Scroll-Scrubbed Beam (Desktop) */}
           <div className="relative">
+            {/* Scroll-Scrubbed Energy Beam */}
             <div className="hidden lg:block absolute top-11 left-[10%] right-[10%] h-0.5 bg-white/10 overflow-hidden">
               <div
                 ref={beamRef}
@@ -87,21 +145,20 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
               />
             </div>
 
-            <div
-              className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 transition-all duration-700 ease-out ${
-                stepsRevealed ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'
-              }`}
-            >
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
               {DELIVERY_STEPS.map((step, idx) => {
                 const Icon = STEP_ICONS[idx % STEP_ICONS.length];
                 return (
                   <div
                     key={step.number}
-                    className="delivery-step-card relative rounded-3xl bg-[#001040]/85 border border-white/12 hover:border-[#8020F0]/70 p-7 backdrop-blur-xl transition-all duration-300 flex flex-col justify-between gap-6"
+                    ref={(el) => {
+                      stepCardRefs.current[idx] = el;
+                    }}
+                    className="relative rounded-3xl bg-[#001040]/85 border border-[#6000F0]/35 p-6 backdrop-blur-xl flex flex-col justify-between gap-5 shadow-[0_0_50px_-15px_rgba(96,0,240,0.4)]"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-6">
-                        <div className="w-12 h-12 rounded-2xl bg-[#6000F0] text-white flex items-center justify-center glow-violet-sm">
+                      <div className="flex items-center justify-between mb-5">
+                        <div className="w-11 h-11 rounded-2xl bg-[#6000F0] text-white flex items-center justify-center glow-violet-sm">
                           <Icon className="w-5 h-5" />
                         </div>
                         <span className="font-mono-tech text-2xl font-bold text-white/25">
@@ -109,19 +166,19 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl font-bold text-white tracking-wide mb-2">
+                      <h3 className="font-display text-lg sm:text-xl font-bold text-white tracking-wide mb-2">
                         {step.title}
                       </h3>
-                      <p className="text-sm text-white/70 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-white/75 leading-relaxed">
                         {step.description}
                       </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-1.5 pt-4 border-t border-white/10">
+                    <div className="flex flex-wrap gap-1.5 pt-3 border-t border-white/10">
                       {step.deliverables.map((d) => (
                         <span
                           key={d}
-                          className="font-mono-tech text-[10px] px-2.5 py-1 rounded-full bg-[#000926] border border-[#6000F0]/40 text-white/80"
+                          className="font-mono-tech text-[10px] px-2.5 py-1 rounded-full bg-[#000926] border border-[#6000F0]/40 text-white/85"
                         >
                           {d}
                         </span>
@@ -132,34 +189,37 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
               })}
             </div>
           </div>
+        </div>
 
-          {/* Solutions Across Industries */}
-          <div className="mt-24 pt-16 border-t border-white/10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
-                  SOLUTIONS ACROSS INDUSTRIES
-                </span>
-                <h3 className="font-display text-2xl sm:text-4xl font-bold text-white mt-2">
-                  Tailored for High-Impact Sectors.
-                </h3>
-              </div>
-              <p className="text-xs sm:text-sm text-white/60 max-w-md">
+        {/* Stage B: Solutions Across Industries */}
+        <div
+          ref={industriesStageRef}
+          className="absolute inset-0 flex flex-col items-center justify-center px-4 sm:px-8 pointer-events-none opacity-0"
+        >
+          <div className="max-w-7xl w-full mx-auto space-y-10">
+            <div className="text-center max-w-3xl mx-auto space-y-3">
+              <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
+                SOLUTIONS ACROSS INDUSTRIES
+              </span>
+              <h3 className="font-display text-3xl sm:text-5xl font-bold text-white">
+                Tailored for High-Impact Sectors.
+              </h3>
+              <p className="text-sm sm:text-base text-white/70">
                 GENEMAX tailors AI, engineering, and operational services to each
                 industry&apos;s compliance, integration, and scale demands.
               </p>
             </div>
 
             {/* Dual-track Marquee */}
-            <div className="relative overflow-hidden py-3 space-y-4">
-              <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-[#000926] to-transparent z-10" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-[#000926] to-transparent z-10" />
+            <div className="relative overflow-hidden py-4 space-y-4">
+              <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 bg-gradient-to-r from-[#000926] to-transparent z-10" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 bg-gradient-to-l from-[#000926] to-transparent z-10" />
 
               <div className="flex gap-4 w-max animate-marquee-left">
                 {[...INDUSTRIES, ...INDUSTRIES].map((ind, i) => (
                   <div
                     key={`${ind}-1-${i}`}
-                    className="px-6 py-3.5 rounded-full bg-[#001040] border border-[#6000F0]/35 text-sm font-semibold text-white whitespace-nowrap shadow-lg"
+                    className="px-6 py-3.5 rounded-full bg-[#001040]/90 border border-[#6000F0]/45 text-sm font-semibold text-white whitespace-nowrap shadow-[0_0_30px_-8px_rgba(96,0,240,0.45)]"
                   >
                     {ind}
                   </div>
@@ -171,7 +231,7 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                   (ind, i) => (
                     <div
                       key={`${ind}-2-${i}`}
-                      className="px-6 py-3.5 rounded-full bg-white/5 border border-white/15 text-sm font-medium text-white/85 whitespace-nowrap"
+                      className="px-6 py-3.5 rounded-full bg-white/8 border border-white/15 text-sm font-medium text-white/90 whitespace-nowrap backdrop-blur-md"
                     >
                       {ind}
                     </div>
@@ -183,48 +243,59 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
         </div>
       </section>
 
-      {/* ACT 05: FINALE — LET'S BUILD WHAT'S NEXT */}
+      {/* ACT 05: FINALE PORTAL & FOOTER */}
       <section
         id="finale"
-        className="relative z-20 min-h-[85vh] flex flex-col items-center justify-center px-4 sm:px-8 py-28 text-center overflow-hidden"
+        ref={finaleRef}
+        className="relative z-10 min-h-screen flex flex-col items-center justify-between px-4 sm:px-8 pt-28 pb-10 text-center overflow-hidden"
       >
-        <div className="relative z-10 max-w-4xl mx-auto space-y-8">
-          <span className="font-mono-tech text-xs uppercase tracking-[0.32em] text-[#8020F0] font-semibold">
-            ACT 05 · THE NEXT CHAPTER
-          </span>
+        <div
+          ref={finaleRingRef}
+          className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[380px] sm:w-[620px] sm:h-[620px] rounded-full border border-[#6000F0]/35 shadow-[0_0_150px_rgba(96,0,240,0.3)]"
+        />
 
-          <h2 className="font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[0.98] text-logo-gradient">
-            Let&apos;s Build What&apos;s Next.
-          </h2>
+        <div className="flex-1 flex items-center justify-center w-full">
+          <div
+            ref={finaleCoreRef}
+            className="relative z-10 max-w-4xl mx-auto space-y-8"
+          >
+            <span className="font-mono-tech text-xs uppercase tracking-[0.32em] text-[#8020F0] font-semibold">
+              ACT 05 · THE NEXT CHAPTER
+            </span>
 
-          <p className="max-w-xl mx-auto text-sm sm:text-base text-white/75 leading-relaxed">
-            Partner with GENEMAX IT SOLUTION to architect your AI agents,
-            enterprise software, cloud infrastructure, and digital growth engine.
-          </p>
+            <h2 className="font-display text-4xl sm:text-6xl md:text-7xl font-bold tracking-tight leading-[0.98] text-logo-gradient">
+              Let&apos;s Build What&apos;s Next.
+            </h2>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <button
-              type="button"
-              onClick={onOpenContact}
-              className="group flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#6000F0] hover:bg-[#7010F0] text-white font-semibold text-sm sm:text-base glow-violet transition-all duration-300 cursor-pointer"
-            >
-              <span>Start a Conversation</span>
-              <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </button>
+            <p className="max-w-xl mx-auto text-sm sm:text-base text-white/75 leading-relaxed">
+              Partner with GENEMAX IT SOLUTION to architect your AI agents,
+              enterprise software, cloud infrastructure, and digital growth engine.
+            </p>
 
-            <a
-              href="https://www.genemaxit.com"
-              target="_blank"
-              rel="noreferrer"
-              className="px-7 py-4 rounded-full bg-[#001040]/85 border border-white/15 hover:border-[#8020F0] text-sm font-medium text-white/90 transition-all duration-300"
-            >
-              www.genemaxit.com
-            </a>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="group flex items-center gap-2.5 px-8 py-4 rounded-full bg-[#6000F0] hover:bg-[#7010F0] text-white font-semibold text-sm sm:text-base glow-violet transition-all duration-300 cursor-pointer"
+              >
+                <span>Start a Conversation</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+
+              <a
+                href="https://www.genemaxit.com"
+                target="_blank"
+                rel="noreferrer"
+                className="px-7 py-4 rounded-full bg-[#001040]/85 border border-white/15 hover:border-[#8020F0] text-sm font-medium text-white/90 transition-all duration-300"
+              >
+                www.genemaxit.com
+              </a>
+            </div>
           </div>
         </div>
 
         {/* Footer */}
-        <footer className="relative z-10 mt-24 pt-10 border-t border-white/10 w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/50">
+        <footer className="relative z-10 mt-16 pt-8 border-t border-white/10 w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
           <img
             src="/genemax-logo-dark.png"
             alt="GENEMAX IT SOLUTION"

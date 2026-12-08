@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronDown, Sparkles } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -119,13 +119,6 @@ export function ActPrologue() {
         ref={logoStageRef}
         className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center"
       >
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#001040]/80 border border-[#6000F0]/40 mb-8 backdrop-blur-md">
-          <Sparkles className="w-3.5 h-3.5 text-[#8020F0]" />
-          <span className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-white/85">
-            Interactive Film · Scroll to Direct
-          </span>
-        </div>
-
         <img
           src="/genemax-logo-dark.png"
           alt="GENEMAX IT SOLUTION"
