@@ -194,24 +194,6 @@ export function ActIntelligenceCore() {
               <span className="h-px flex-1 bg-gradient-to-r from-[#6000F0]/60 to-transparent" />
             </div>
 
-            {/* Chapter Selector Pills */}
-            <div className="flex flex-wrap gap-2">
-              {CORE_SERVICES.map((svc, idx) => (
-                <button
-                  key={svc.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className={`font-mono-tech text-xs px-3 py-1.5 rounded-full transition-all duration-300 cursor-pointer border ${
-                    idx === activeIndex
-                      ? 'bg-[#6000F0] text-white border-[#8020F0] glow-violet-sm'
-                      : 'bg-[#001040]/70 text-white/55 border-white/10 hover:text-white hover:border-[#6000F0]/50'
-                  }`}
-                >
-                  {svc.number}. {svc.shortTitle}
-                </button>
-              ))}
-            </div>
-
             {/* Active Service Story */}
             <div key={activeService.id} className="space-y-4">
               <div className="flex items-baseline gap-3">

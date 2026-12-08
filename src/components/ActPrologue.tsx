@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ChevronDown } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -129,13 +128,6 @@ export function ActPrologue() {
           Software engineering, advanced AI, automation, digital marketing,
           IT infrastructure, and business support—unified into one intelligent foundry.
         </p>
-
-        <div className="mt-12 flex flex-col items-center gap-2 text-white/50">
-          <span className="font-mono-tech text-[10px] uppercase tracking-[0.3em]">
-            Scroll to Enter
-          </span>
-          <ChevronDown className="w-5 h-5 text-[#8020F0] animate-bounce" />
-        </div>
       </div>
 
       {/* Frame 2: Kinetic Title Sequence */}

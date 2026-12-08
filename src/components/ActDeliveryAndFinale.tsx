@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DELIVERY_STEPS, INDUSTRIES } from '../data/genemaxData';
-import { ArrowUpRight, Compass, PenTool, Hammer, Rocket } from 'lucide-react';
+import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail, Globe } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -272,7 +272,7 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
               enterprise software, cloud infrastructure, and digital growth engine.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+            <div className="flex items-center justify-center pt-2">
               <button
                 type="button"
                 onClick={onOpenContact}
@@ -281,31 +281,97 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                 <span>Start a Conversation</span>
                 <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </button>
-
-              <a
-                href="https://www.genemaxit.com"
-                target="_blank"
-                rel="noreferrer"
-                className="px-7 py-4 rounded-full bg-[#001040]/85 border border-white/15 hover:border-[#8020F0] text-sm font-medium text-white/90 transition-all duration-300"
-              >
-                www.genemaxit.com
-              </a>
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <footer className="relative z-10 mt-16 pt-8 border-t border-white/10 w-full max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/55">
-          <img
-            src="/genemax-logo-dark.png"
-            alt="GENEMAX IT SOLUTION"
-            className="h-6 w-auto opacity-85"
-          />
-          <div>
-            GENEMAX IT SOLUTION · Complete Service Portfolio · www.genemaxit.com
-          </div>
-        </footer>
       </section>
+
+      {/* FULL SITE FOOTER */}
+      <footer className="relative z-10 bg-[#00061a]/90 backdrop-blur-xl border-t border-[#6000F0]/30 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 py-14 sm:py-16">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+            {/* Brand Column */}
+            <div className="md:col-span-5 space-y-4">
+              <img
+                src="/genemax-logo-dark.png"
+                alt="GENEMAX IT SOLUTION"
+                className="h-8 w-auto object-contain"
+              />
+              <p className="text-sm text-white/65 leading-relaxed max-w-sm">
+                Bringing together software engineering, advanced AI, automation,
+                digital marketing, IT infrastructure, and business support services.
+              </p>
+            </div>
+
+            {/* Navigation Column */}
+            <div className="md:col-span-3 space-y-3">
+              <h4 className="font-mono-tech text-xs uppercase tracking-widest text-[#8020F0] font-semibold">
+                Explore
+              </h4>
+              <ul className="space-y-2 text-sm text-white/75">
+                <li>
+                  <a href="#intelligence-core" className="hover:text-white transition-colors">
+                    Intelligence Core (01–04)
+                  </a>
+                </li>
+                <li>
+                  <a href="#engineering-foundry" className="hover:text-white transition-colors">
+                    Engineering Foundry (05–08)
+                  </a>
+                </li>
+                <li>
+                  <a href="#enterprise-scale" className="hover:text-white transition-colors">
+                    Enterprise Scale (09–16)
+                  </a>
+                </li>
+                <li>
+                  <a href="#delivery" className="hover:text-white transition-colors">
+                    How We Deliver
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Contact Column */}
+            <div className="md:col-span-4 space-y-3">
+              <h4 className="font-mono-tech text-xs uppercase tracking-widest text-[#8020F0] font-semibold">
+                Connect
+              </h4>
+              <div className="space-y-2.5 text-sm text-white/80">
+                <a
+                  href="mailto:genemaxitsolution@gmail.com"
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#8020F0]" />
+                  <span>genemaxitsolution@gmail.com</span>
+                </a>
+                <a
+                  href="https://www.genemaxit.com"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <Globe className="w-4 h-4 text-[#8020F0]" />
+                  <span>www.genemaxit.com</span>
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="mt-3 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#6000F0] hover:bg-[#7010F0] text-xs font-semibold text-white transition-colors cursor-pointer"
+              >
+                <span>Send Enquiry</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45">
+            <span>© {new Date().getFullYear()} GENEMAX IT SOLUTION. All rights reserved.</span>
+            <span>Complete Service Portfolio · Global Delivery</span>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

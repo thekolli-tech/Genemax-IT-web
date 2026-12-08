@@ -55,18 +55,13 @@ export function ActEngineeringFoundry() {
     >
       {/* Section Header */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-8 mb-8 lg:mb-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
-              ACT 02 · THE ENGINEERING FOUNDRY
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-bold text-white mt-2">
-              Build. Sense. Integrate. Harden.
-            </h2>
-          </div>
-          <p className="text-xs sm:text-sm text-white/60 max-w-sm">
-            Scroll to pan across our four core engineering &amp; AI safety disciplines.
-          </p>
+        <div>
+          <span className="font-mono-tech text-xs uppercase tracking-[0.28em] text-[#8020F0] font-semibold">
+            ACT 02 · THE ENGINEERING FOUNDRY
+          </span>
+          <h2 className="font-display text-3xl sm:text-5xl font-bold text-white mt-2">
+            Build. Sense. Integrate. Harden.
+          </h2>
         </div>
       </div>
 
