@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Analytics } from '@vercel/analytics/react';
 
 import { ScrollVideoCanvas } from './components/ScrollVideoCanvas';
 import { CustomCursor } from './components/CustomCursor';
@@ -21,6 +22,7 @@ export function App() {
   const velocityRef = useRef(0);
 
   const [contactOpen, setContactOpen] = useState(false);
+  const [selectedService, setSelectedService] = useState<string | undefined>(undefined);
 
   // Initialize Lenis smooth scrolling + GSAP ScrollTrigger sync
   useEffect(() => {
@@ -62,6 +64,11 @@ export function App() {
     }
   }, []);
 
+  const handleOpenServiceEnquiry = useCallback((serviceTitle?: string) => {
+    setSelectedService(serviceTitle);
+    setContactOpen(true);
+  }, []);
+
   return (
     <div className="relative min-h-screen bg-[#000926] text-white selection:bg-[#6000F0] selection:text-white">
       <CustomCursor />
@@ -78,22 +85,25 @@ export function App() {
       {/* Floating Header */}
       <CinematicHeader
         onJumpTo={handleJumpTo}
-        onOpenContact={() => setContactOpen(true)}
+        onOpenContact={() => handleOpenServiceEnquiry(undefined)}
       />
 
       {/* Story Acts */}
       <main className="relative z-10">
         <ActPrologue />
-        <ActIntelligenceCore />
-        <ActEngineeringFoundry />
-        <ActEnterpriseScale />
-        <ActDeliveryAndFinale onOpenContact={() => setContactOpen(true)} />
+        <ActIntelligenceCore onSelectService={handleOpenServiceEnquiry} />
+        <ActEngineeringFoundry onSelectService={handleOpenServiceEnquiry} />
+        <ActEnterpriseScale onSelectService={handleOpenServiceEnquiry} />
+        <ActDeliveryAndFinale onOpenContact={() => handleOpenServiceEnquiry(undefined)} />
       </main>
 
       <ContactModal
         isOpen={contactOpen}
+        initialService={selectedService}
         onClose={() => setContactOpen(false)}
       />
+
+      <Analytics />
     </div>
   );
 }

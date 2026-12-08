@@ -24,90 +24,100 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
   const finaleRingRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // ACT 04: Pinned scroll-scrubbed Delivery Beam + Industries Zoom Transition
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: deliveryRef.current,
-          start: 'top top',
-          end: '+=220%',
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-        },
-      });
+    const mm = gsap.matchMedia();
 
-      if (beamRef.current) {
-        tl.fromTo(
-          beamRef.current,
-          { scaleX: 0 },
-          { scaleX: 1, duration: 0.5, ease: 'none' },
-          0
-        );
-      }
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { isDesktop } = context.conditions as { isDesktop: boolean };
 
-      DELIVERY_STEPS.forEach((_, idx) => {
-        const card = stepCardRefs.current[idx];
-        if (!card) return;
-        tl.fromTo(
-          card,
-          { scale: 0.86, opacity: 0.15, filter: 'blur(6px)', y: 24 },
-          {
-            scale: 1,
-            opacity: 1,
-            filter: 'blur(0px)',
-            y: 0,
-            duration: 0.16,
-            ease: 'power3.out',
-          },
-          idx * 0.11
-        );
-      });
-
-      // Zoom out Delivery Stage & Zoom in Industries Stage
-      tl.to(
-        deliveryStageRef.current,
-        {
-          scale: 1.2,
-          opacity: 0,
-          filter: 'blur(12px)',
-          duration: 0.25,
-          ease: 'power2.in',
-        },
-        0.55
-      ).fromTo(
-        industriesStageRef.current,
-        { scale: 0.78, opacity: 0, filter: 'blur(12px)', y: 30 },
-        { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.3, ease: 'power3.out' },
-        0.65
-      );
-
-      // ACT 05: Finale Portal Zoom-In
-      if (finaleCoreRef.current && finaleRingRef.current) {
-        const fTl = gsap.timeline({
+        // ACT 04: Pinned scroll-scrubbed Delivery Beam + Industries Zoom Transition
+        const tl = gsap.timeline({
           scrollTrigger: {
-            trigger: finaleRef.current,
-            start: 'top 80%',
-            end: 'center center',
+            trigger: deliveryRef.current,
+            start: 'top top',
+            end: isDesktop ? '+=220%' : '+=150%',
+            pin: true,
             scrub: 1,
+            anticipatePin: 1,
           },
         });
 
-        fTl.fromTo(
-          finaleCoreRef.current,
-          { scale: 0.84, opacity: 0.15, filter: 'blur(8px)', y: 36 },
-          { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' },
-          0
-        ).fromTo(
-          finaleRingRef.current,
-          { scale: 0.65, rotation: -35, opacity: 0.1 },
-          { scale: 1.05, rotation: 25, opacity: 0.75, ease: 'none' },
-          0
-        );
-      }
-    });
+        if (beamRef.current) {
+          tl.fromTo(
+            beamRef.current,
+            { scaleX: 0 },
+            { scaleX: 1, duration: 0.5, ease: 'none' },
+            0
+          );
+        }
 
-    return () => ctx.revert();
+        DELIVERY_STEPS.forEach((_, idx) => {
+          const card = stepCardRefs.current[idx];
+          if (!card) return;
+          tl.fromTo(
+            card,
+            { scale: 0.86, opacity: 0.15, filter: 'blur(6px)', y: 24 },
+            {
+              scale: 1,
+              opacity: 1,
+              filter: 'blur(0px)',
+              y: 0,
+              duration: 0.16,
+              ease: 'power3.out',
+            },
+            idx * 0.11
+          );
+        });
+
+        // Zoom out Delivery Stage & Zoom in Industries Stage
+        tl.to(
+          deliveryStageRef.current,
+          {
+            scale: 1.2,
+            opacity: 0,
+            filter: 'blur(12px)',
+            duration: 0.25,
+            ease: 'power2.in',
+          },
+          0.55
+        ).fromTo(
+          industriesStageRef.current,
+          { scale: 0.78, opacity: 0, filter: 'blur(12px)', y: 30 },
+          { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, duration: 0.3, ease: 'power3.out' },
+          0.65
+        );
+
+        // ACT 05: Finale Portal Zoom-In
+        if (finaleCoreRef.current && finaleRingRef.current) {
+          const fTl = gsap.timeline({
+            scrollTrigger: {
+              trigger: finaleRef.current,
+              start: 'top 80%',
+              end: 'center center',
+              scrub: 1,
+            },
+          });
+
+          fTl.fromTo(
+            finaleCoreRef.current,
+            { scale: 0.84, opacity: 0.15, filter: 'blur(8px)', y: 36 },
+            { scale: 1, opacity: 1, filter: 'blur(0px)', y: 0, ease: 'power3.out' },
+            0
+          ).fromTo(
+            finaleRingRef.current,
+            { scale: 0.65, rotation: -35, opacity: 0.1 },
+            { scale: 1.05, rotation: 25, opacity: 0.75, ease: 'none' },
+            0
+          );
+        }
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
   return (
@@ -368,7 +378,10 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45">
             <span>© {new Date().getFullYear()} GENEMAX IT SOLUTION. All rights reserved.</span>
-            <span>Complete Service Portfolio · Global Delivery</span>
+            <span className="text-white/60">
+              Second Flagship Venture after{' '}
+              <span className="text-[#8020F0] font-semibold">thekolli</span>
+            </span>
           </div>
         </div>
       </footer>

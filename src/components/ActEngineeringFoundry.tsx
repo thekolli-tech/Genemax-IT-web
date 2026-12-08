@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../data/genemaxData';
-import { CheckCircle2, Code2, Eye, Workflow, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, Code2, Eye, Workflow, ShieldAlert, ArrowUpRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -16,14 +16,18 @@ const WAVE_PATHS = [
   'M0,28 Q20,12 40,28 T80,28 T120,28 T160,28 T200,28 T240,28 T280,28 T320,28',
 ];
 
-export function ActEngineeringFoundry() {
+interface ActEngineeringFoundryProps {
+  onSelectService?: (serviceTitle: string) => void;
+}
+
+export function ActEngineeringFoundry({ onSelectService }: ActEngineeringFoundryProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add('(min-width: 1024px)', () => {
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
       const track = trackRef.current;
       if (!track) return;
 
@@ -102,6 +106,17 @@ export function ActEngineeringFoundry() {
                       </h3>
                     </div>
                   </div>
+
+                  {onSelectService && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectService(svc.title)}
+                      className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-white/10 hover:bg-[#6000F0] text-[11px] font-semibold text-white transition-colors cursor-pointer shrink-0"
+                    >
+                      <span>Discuss</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </button>
+                  )}
                 </div>
 
                 <p className="text-sm sm:text-base text-white/75 leading-relaxed">
@@ -120,7 +135,7 @@ export function ActEngineeringFoundry() {
                   ))}
                 </div>
 
-                {/* Live Telemetry Waveform */}
+                {/* Live Animated Telemetry Waveform */}
                 <div className="pt-2 flex items-center gap-4">
                   <span className="font-mono-tech text-[10px] uppercase tracking-widest text-white/45 shrink-0">
                     SIGNAL · {svc.metricLabel}
@@ -133,9 +148,17 @@ export function ActEngineeringFoundry() {
                     <path
                       d={wavePath}
                       fill="none"
-                      stroke="rgba(128, 32, 240, 0.7)"
+                      stroke="rgba(128, 32, 240, 0.25)"
                       strokeWidth="2"
                       strokeLinecap="round"
+                    />
+                    <path
+                      d={wavePath}
+                      fill="none"
+                      stroke="rgba(128, 32, 240, 0.9)"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      className="animate-wave-flow"
                     />
                   </svg>
                 </div>

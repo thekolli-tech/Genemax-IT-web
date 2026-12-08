@@ -2,18 +2,46 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SERVICES } from '../data/genemaxData';
-import { CheckCircle2, Cpu, GitBranch, Layers, Database } from 'lucide-react';
+import { CheckCircle2, Cpu, GitBranch, Layers, Database, ArrowUpRight } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 const CORE_SERVICES = SERVICES.filter((s) => s.act === 'core');
 
+const RAG_DEMOS = [
+  {
+    prompt: 'Summarize Q4 SLA policy',
+    answer: '99.95% uptime guarantee · 15-min P1 response · Source: Policy-v4.2.pdf',
+  },
+  {
+    prompt: 'Check vendor onboarding flow',
+    answer: '3-stage security review + automated ERP sync · Source: Ops-Handbook.docx',
+  },
+];
+
 function CoreSceneVisual({ index }: { index: number }) {
+  const [selectedPhase, setSelectedPhase] = useState(0);
+  const [selectedAgent, setSelectedAgent] = useState(0);
+  const [selectedRag, setSelectedRag] = useState(0);
+
+  const phases = [
+    { name: 'Readiness', detail: 'Data & infra audit + ROI scoring' },
+    { name: 'Architecture', detail: 'Model stack, security & API topology' },
+    { name: 'PoC Launch', detail: 'Rapid 2–4 week production pilot' },
+  ];
+
+  const agents = [
+    { name: 'Operations Agent', tag: 'Autonomous', detail: 'Executes multi-step back-office tasks' },
+    { name: 'Conversational AI', tag: 'Customer-Facing', detail: '24/7 context-aware voice & chat' },
+    { name: 'Tool Integration', tag: 'API Execution', detail: 'Invokes CRM, ERP & internal webhooks' },
+    { name: 'Human-in-the-Loop', tag: 'Verified Control', detail: 'Escalates high-stakes approvals' },
+  ];
+
   return (
-    <div className="relative w-full h-[290px] sm:h-[330px] lg:h-[430px] rounded-3xl bg-[#001040]/75 border border-[#6000F0]/40 backdrop-blur-xl overflow-hidden shadow-[0_0_80px_-15px_rgba(96,0,240,0.45)] flex items-center justify-center p-5 sm:p-6">
+    <div className="relative w-full h-[310px] sm:h-[360px] lg:h-[430px] rounded-3xl bg-[#001040]/75 border border-[#6000F0]/40 backdrop-blur-xl overflow-hidden shadow-[0_0_80px_-15px_rgba(96,0,240,0.45)] flex items-center justify-center p-5 sm:p-6">
       {/* Subtle blueprint grid */}
       <div
-        className="absolute inset-0 opacity-20"
+        className="absolute inset-0 opacity-20 pointer-events-none"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(128,32,240,0.25) 1px, transparent 1px), linear-gradient(to bottom, rgba(128,32,240,0.25) 1px, transparent 1px)',
@@ -34,50 +62,59 @@ function CoreSceneVisual({ index }: { index: number }) {
         </span>
       </div>
 
-      {/* Scene 01: AI Strategy & Architecture Blueprint */}
+      {/* Scene 01: Interactive AI Strategy Blueprint */}
       {index === 0 && (
-        <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-5 animate-[fadeIn_0.5s_ease]">
-          <div className="relative w-44 h-44 flex items-center justify-center">
+        <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-4 pt-4">
+          <div className="relative w-32 h-32 sm:w-40 sm:h-40 flex items-center justify-center">
             <div className="absolute inset-0 rounded-full border-2 border-dashed border-[#8020F0]/50 animate-[spin_22s_linear_infinite]" />
             <div className="absolute inset-4 rounded-full border border-white/20 animate-[spin_14s_linear_infinite_reverse]" />
-            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#6000F0] to-[#3000A0] flex items-center justify-center glow-violet">
-              <Layers className="w-9 h-9 text-white" />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#6000F0] to-[#3000A0] flex items-center justify-center glow-violet">
+              <Layers className="w-8 h-8 text-white" />
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2.5 w-full">
-            {['Readiness', 'Architecture', 'PoC Launch'].map((step, i) => (
-              <div
-                key={step}
-                className="rounded-xl bg-[#000926]/80 border border-white/10 p-3 text-center"
+            {phases.map((p, i) => (
+              <button
+                key={p.name}
+                type="button"
+                onClick={() => setSelectedPhase(i)}
+                className={`rounded-xl p-2.5 text-center border transition-all cursor-pointer ${
+                  selectedPhase === i
+                    ? 'bg-[#6000F0]/35 border-[#8020F0] text-white'
+                    : 'bg-[#000926]/80 border-white/10 text-white/70 hover:border-[#6000F0]/50'
+                }`}
               >
-                <div className="font-mono-tech text-[10px] text-[#8020F0] mb-1">
+                <div className="font-mono-tech text-[10px] text-[#8020F0] mb-0.5">
                   PHASE 0{i + 1}
                 </div>
-                <div className="text-xs font-semibold text-white">{step}</div>
-              </div>
+                <div className="text-xs font-semibold text-white">{p.name}</div>
+              </button>
             ))}
+          </div>
+          <div className="w-full rounded-xl bg-[#000926]/85 border border-white/10 px-3.5 py-2 text-center text-xs text-white/80">
+            {phases[selectedPhase].detail}
           </div>
         </div>
       )}
 
-      {/* Scene 02: Multi-Agent Orchestration Graph */}
+      {/* Scene 02: Interactive Multi-Agent Orchestration Graph */}
       {index === 1 && (
-        <div className="relative z-10 w-full max-w-md flex flex-col items-center justify-center gap-6">
-          <div className="px-4 py-2.5 rounded-2xl bg-[#6000F0] text-white font-semibold text-xs flex items-center gap-2 glow-violet">
+        <div className="relative z-10 w-full max-w-md flex flex-col items-center justify-center gap-4 pt-4">
+          <div className="px-4 py-2 rounded-2xl bg-[#6000F0] text-white font-semibold text-xs flex items-center gap-2 glow-violet">
             <Cpu className="w-4 h-4" />
-            <span>Orchestrator Agent · Task Router</span>
+            <span>Orchestrator Agent · {agents[selectedAgent].name}</span>
           </div>
-          <div className="w-full h-px bg-gradient-to-r from-transparent via-[#8020F0] to-transparent" />
-          <div className="grid grid-cols-2 gap-3 w-full">
-            {[
-              { name: 'Operations Agent', tag: 'Autonomous' },
-              { name: 'Conversational AI', tag: 'Customer-Facing' },
-              { name: 'Tool Integration', tag: 'API Execution' },
-              { name: 'Human-in-the-Loop', tag: 'Verified Control' },
-            ].map((node) => (
-              <div
+          <div className="grid grid-cols-2 gap-2.5 w-full">
+            {agents.map((node, i) => (
+              <button
                 key={node.name}
-                className="rounded-xl bg-[#000926]/85 border border-[#6000F0]/40 p-3.5 flex flex-col gap-1"
+                type="button"
+                onClick={() => setSelectedAgent(i)}
+                className={`rounded-xl p-3 text-left flex flex-col gap-1 border transition-all cursor-pointer ${
+                  selectedAgent === i
+                    ? 'bg-[#6000F0]/30 border-[#8020F0] glow-violet-sm'
+                    : 'bg-[#000926]/85 border-[#6000F0]/35 hover:border-[#8020F0]/70'
+                }`}
               >
                 <span className="font-mono-tech text-[10px] text-[#8020F0] uppercase">
                   {node.tag}
@@ -85,15 +122,18 @@ function CoreSceneVisual({ index }: { index: number }) {
                 <span className="text-xs sm:text-sm font-semibold text-white">
                   {node.name}
                 </span>
-              </div>
+              </button>
             ))}
+          </div>
+          <div className="w-full rounded-xl bg-[#000926]/85 border border-white/10 px-3.5 py-2 text-center text-xs text-white/80">
+            {agents[selectedAgent].detail}
           </div>
         </div>
       )}
 
       {/* Scene 03: Business Process Automation Pipeline */}
       {index === 2 && (
-        <div className="relative z-10 w-full max-w-md space-y-3">
+        <div className="relative z-10 w-full max-w-md space-y-2.5 pt-4">
           {[
             { from: 'CRM & ERP', to: 'Intelligent Doc Processing', status: 'Synced' },
             { from: 'Helpdesk Streams', to: 'Automated Routing', status: 'Active' },
@@ -101,7 +141,7 @@ function CoreSceneVisual({ index }: { index: number }) {
           ].map((pipe, idx) => (
             <div
               key={pipe.from}
-              className="rounded-2xl bg-[#000926]/85 border border-white/10 p-4 flex items-center justify-between gap-3"
+              className="rounded-2xl bg-[#000926]/85 border border-white/10 p-3.5 flex items-center justify-between gap-3"
               style={{ transform: `translateX(${idx % 2 === 0 ? '-4px' : '4px'})` }}
             >
               <div className="flex items-center gap-3">
@@ -121,29 +161,33 @@ function CoreSceneVisual({ index }: { index: number }) {
         </div>
       )}
 
-      {/* Scene 04: Custom LLM & Private RAG Core */}
+      {/* Scene 04: Interactive Custom LLM & Private RAG Core */}
       {index === 3 && (
-        <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-4">
-          <div className="w-full grid grid-cols-3 gap-2">
-            {['Policies', 'Internal Docs', 'Enterprise DB'].map((src) => (
-              <div
-                key={src}
-                className="rounded-xl bg-[#000926]/80 border border-white/15 py-2.5 px-2 text-center text-[11px] font-medium text-white/85"
+        <div className="relative z-10 w-full max-w-md flex flex-col items-center gap-3 pt-4">
+          <div className="w-full grid grid-cols-2 gap-2">
+            {RAG_DEMOS.map((demo, i) => (
+              <button
+                key={demo.prompt}
+                type="button"
+                onClick={() => setSelectedRag(i)}
+                className={`rounded-xl py-2 px-2.5 text-[11px] font-medium border transition-all cursor-pointer truncate ${
+                  selectedRag === i
+                    ? 'bg-[#6000F0] border-white/60 text-white'
+                    : 'bg-[#000926]/80 border-white/15 text-white/75 hover:border-[#8020F0]'
+                }`}
               >
-                {src}
-              </div>
+                &ldquo;{demo.prompt}&rdquo;
+              </button>
             ))}
           </div>
-          <div className="h-6 w-px bg-gradient-to-b from-white/30 to-[#8020F0]" />
-          <div className="w-full rounded-2xl bg-gradient-to-r from-[#3000A0] via-[#6000F0] to-[#3000A0] p-4 flex items-center justify-center gap-3 glow-violet">
-            <Database className="w-5 h-5 text-white" />
-            <span className="text-sm font-bold text-white tracking-wide">
-              Private RAG & Fine-Tuned LLM Core
+          <div className="w-full rounded-2xl bg-gradient-to-r from-[#3000A0] via-[#6000F0] to-[#3000A0] p-3.5 flex items-center justify-center gap-2.5 glow-violet">
+            <Database className="w-4 h-4 text-white shrink-0" />
+            <span className="text-xs sm:text-sm font-bold text-white tracking-wide">
+              Private RAG &amp; Fine-Tuned LLM Core
             </span>
           </div>
-          <div className="h-6 w-px bg-gradient-to-b from-[#8020F0] to-white/40" />
-          <div className="w-full rounded-xl bg-[#000926]/90 border border-[#8020F0]/50 px-4 py-3 text-center text-xs text-white/90">
-            Source-Grounded Enterprise Answers · Zero Data Leakage
+          <div className="w-full rounded-xl bg-[#000926]/90 border border-[#8020F0]/50 px-4 py-3 text-center text-xs text-white/90 leading-relaxed">
+            {RAG_DEMOS[selectedRag].answer}
           </div>
         </div>
       )}
@@ -151,12 +195,18 @@ function CoreSceneVisual({ index }: { index: number }) {
   );
 }
 
-export function ActIntelligenceCore() {
+interface ActIntelligenceCoreProps {
+  onSelectService?: (serviceTitle: string) => void;
+}
+
+export function ActIntelligenceCore({ onSelectService }: ActIntelligenceCoreProps) {
   const containerRef = useRef<HTMLElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
       ScrollTrigger.create({
         trigger: containerRef.current,
         start: 'top top',
@@ -170,9 +220,9 @@ export function ActIntelligenceCore() {
           setActiveIndex(idx);
         },
       });
-    }, containerRef);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   const activeService = CORE_SERVICES[activeIndex];
@@ -181,12 +231,12 @@ export function ActIntelligenceCore() {
     <section
       id="intelligence-core"
       ref={containerRef}
-      className="relative z-10 h-[340vh]"
+      className="relative z-10 h-[220vh] lg:h-[320vh]"
     >
-      <div className="sticky top-0 h-screen w-full flex items-center justify-center px-4 sm:px-8 pt-20 pb-24">
+      <div className="sticky top-0 h-screen w-full flex items-center justify-center px-4 sm:px-8 pt-20 pb-10">
         <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left Narrative Column */}
-          <div className="lg:col-span-6 space-y-6">
+          <div className="lg:col-span-6 space-y-5">
             <div className="flex items-center gap-3">
               <span className="font-mono-tech text-xs uppercase tracking-[0.25em] text-[#8020F0] font-semibold">
                 ACT 01 · THE INTELLIGENCE CORE
@@ -220,6 +270,17 @@ export function ActIntelligenceCore() {
                   </li>
                 ))}
               </ul>
+
+              {onSelectService && (
+                <button
+                  type="button"
+                  onClick={() => onSelectService(activeService.title)}
+                  className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6000F0]/25 hover:bg-[#6000F0] border border-[#8020F0]/50 text-xs font-semibold text-white transition-colors cursor-pointer"
+                >
+                  <span>Discuss {activeService.shortTitle}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           </div>
 

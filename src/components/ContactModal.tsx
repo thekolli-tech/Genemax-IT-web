@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, CheckCircle2, Send, Loader2, Mail } from 'lucide-react';
 import { SERVICES } from '../data/genemaxData';
 
@@ -7,17 +7,28 @@ const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${TARGET_EMAIL}`;
 
 interface ContactModalProps {
   isOpen: boolean;
+  initialService?: string;
   onClose: () => void;
 }
 
-export function ContactModal({ isOpen, onClose }: ContactModalProps) {
+export function ContactModal({
+  isOpen,
+  initialService,
+  onClose,
+}: ContactModalProps) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [service, setService] = useState(SERVICES[0].title);
+  const [service, setService] = useState(initialService || SERVICES[0].title);
   const [notes, setNotes] = useState('');
+
+  useEffect(() => {
+    if (initialService) {
+      setService(initialService);
+    }
+  }, [initialService]);
 
   if (!isOpen) return null;
 

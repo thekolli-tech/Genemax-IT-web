@@ -106,3 +106,22 @@
 .animate-pulse-ring {
   animation: pulse-ring 4s ease-in-out infinite;
 }
+
+@keyframes wave-flow {
+  0% { stroke-dashoffset: 64; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.animate-wave-flow {
+  stroke-dasharray: 12 4;
+  animation: wave-flow 2.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-pulse-ring,
+  .animate-wave-flow {
+    animation: none !important;
+  }
+}

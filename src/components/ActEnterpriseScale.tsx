@@ -12,6 +12,7 @@ import {
   ShieldCheck,
   Briefcase,
   CheckCircle2,
+  ArrowUpRight,
 } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -29,36 +30,48 @@ const ICON_MAP: Record<string, typeof Cloud> = {
   '16': Briefcase,
 };
 
-export function ActEnterpriseScale() {
+interface ActEnterpriseScaleProps {
+  onSelectService?: (serviceTitle: string) => void;
+}
+
+export function ActEnterpriseScale({ onSelectService }: ActEnterpriseScaleProps) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const wheelRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: sectionRef.current,
-        start: 'top top',
-        end: '+=360%',
-        pin: true,
-        scrub: 1,
-        anticipatePin: 1,
-        onUpdate: (self) => {
-          const idx = Math.min(
-            SCALE_SERVICES.length - 1,
-            Math.floor(self.progress * SCALE_SERVICES.length)
-          );
-          setActiveIndex(idx);
-          if (wheelRef.current) {
-            // Rotate the 8-node wheel so the active node locks at 0deg (3 o'clock)
-            const targetRot = -self.progress * 315;
-            wheelRef.current.style.transform = `rotate(${targetRot}deg)`;
-          }
-        },
-      });
-    }, sectionRef);
+    const mm = gsap.matchMedia();
 
-    return () => ctx.revert();
+    mm.add(
+      {
+        isDesktop: '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
+        isMobile: '(max-width: 1023px) and (prefers-reduced-motion: no-preference)',
+      },
+      (context) => {
+        const { isDesktop } = context.conditions as { isDesktop: boolean };
+        ScrollTrigger.create({
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: isDesktop ? '+=340%' : '+=200%',
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            const idx = Math.min(
+              SCALE_SERVICES.length - 1,
+              Math.floor(self.progress * SCALE_SERVICES.length)
+            );
+            setActiveIndex(idx);
+            if (wheelRef.current) {
+              const targetRot = -self.progress * 315;
+              wheelRef.current.style.transform = `rotate(${targetRot}deg)`;
+            }
+          },
+        });
+      }
+    );
+
+    return () => mm.revert();
   }, []);
 
   const active = SCALE_SERVICES[activeIndex];
@@ -178,6 +191,17 @@ export function ActEnterpriseScale() {
               </div>
             ))}
           </div>
+
+          {onSelectService && (
+            <button
+              type="button"
+              onClick={() => onSelectService(active.title)}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#6000F0]/25 hover:bg-[#6000F0] border border-[#8020F0]/50 text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              <span>Discuss {active.shortTitle}</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
       </div>
     </section>
