@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DELIVERY_STEPS, INDUSTRIES } from '../data/genemaxData';
-import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail, MessageCircle, MapPin } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -364,6 +364,13 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                   <MessageCircle className="w-4 h-4 text-[#8020F0]" />
                   <span>WhatsApp: +91 8884430619</span>
                 </a>
+                <div className="flex items-start gap-2.5 text-white/75">
+                  <MapPin className="w-4 h-4 text-[#8020F0] shrink-0 mt-0.5" />
+                  <span>
+                    Ward no 1, 4th floor, above Axis Bank, Nehru Nagar, Yelahanka,
+                    Karnataka 560064
+                  </span>
+                </div>
               </div>
               <button
                 type="button"
