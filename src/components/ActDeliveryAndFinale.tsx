@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DELIVERY_STEPS, INDUSTRIES } from '../data/genemaxData';
-import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail } from 'lucide-react';
+import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail, MessageCircle } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -354,6 +354,15 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                 >
                   <Mail className="w-4 h-4 text-[#8020F0]" />
                   <span>genemaxitsolution@gmail.com</span>
+                </a>
+                <a
+                  href="https://wa.me/918884430619"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2.5 hover:text-white transition-colors"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#8020F0]" />
+                  <span>WhatsApp: +91 8884430619</span>
                 </a>
               </div>
               <button

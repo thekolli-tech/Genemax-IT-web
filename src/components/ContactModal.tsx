@@ -219,9 +219,20 @@ export function ContactModal({
               )}
             </button>
 
-            <p className="text-center text-[11px] text-white/45">
-              Enquiries are delivered directly to {TARGET_EMAIL}
-            </p>
+            <div className="text-center text-[11px] text-white/45 space-y-1">
+              <p>Enquiries are delivered directly to {TARGET_EMAIL}</p>
+              <p>
+                Or chat on{' '}
+                <a
+                  href="https://wa.me/918884430619"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[#8020F0] hover:text-white underline font-medium"
+                >
+                  WhatsApp: +91 8884430619
+                </a>
+              </p>
+            </div>
           </form>
         )}
       </div>
