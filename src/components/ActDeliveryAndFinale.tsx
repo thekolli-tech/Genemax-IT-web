@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { DELIVERY_STEPS, INDUSTRIES } from '../data/genemaxData';
-import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail, Globe } from 'lucide-react';
+import { ArrowUpRight, Compass, PenTool, Hammer, Rocket, Mail } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -355,15 +355,6 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
                   <Mail className="w-4 h-4 text-[#8020F0]" />
                   <span>genemaxitsolution@gmail.com</span>
                 </a>
-                <a
-                  href="https://www.genemaxit.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2.5 hover:text-white transition-colors"
-                >
-                  <Globe className="w-4 h-4 text-[#8020F0]" />
-                  <span>www.genemaxit.com</span>
-                </a>
               </div>
               <button
                 type="button"
@@ -378,10 +369,6 @@ export function ActDeliveryAndFinale({ onOpenContact }: ActDeliveryAndFinaleProp
 
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45">
             <span>© {new Date().getFullYear()} GENEMAX IT SOLUTION. All rights reserved.</span>
-            <span className="text-white/60">
-              Second Flagship Venture after{' '}
-              <span className="text-[#8020F0] font-semibold">thekolli</span>
-            </span>
           </div>
         </div>
       </footer>
